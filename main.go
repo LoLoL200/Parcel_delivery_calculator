@@ -11,6 +11,7 @@ var standardRate float64 = 1.5
 var expressRate float64 = 2.5
 
 // // Cost packing materials by м²
+var m2 float64 = 10000
 var standardPackagingRate float64 = 40.0
 var reinforcedPackagingRate float64 = 50.0
 var premiumPackagingRate float64 = 75.0
@@ -36,7 +37,12 @@ func getYesNoInput(prompt string) bool {
 
 // / 4 Exit
 func exit() {
-	fmt.Println("Допобачення!")
+	if getYesNoInput("Бажаєте повернутися до головного меню? (так/ні): ") {
+		entry()
+	} else {
+		fmt.Println("Дякуємо за використання!")
+	}
+
 }
 
 // / 3 Calculation of packaging materials
@@ -55,7 +61,7 @@ func calculatePackagingMaterial(length, width, height float64, packagingType int
 		return squarePacung
 	default:
 		fmt.Println("<<<<<<Помилка ви водите невірні данні, тому спробусте ще раз!>>>>>>")
-		break
+
 	}
 	return 0
 }
@@ -74,7 +80,7 @@ func calculatePackagingCost(materialAmount float64, materialType int) float64 {
 		return materal
 	default:
 		fmt.Println("<<<<<<Помилка ви водите невірні данні, тому спробусте ще раз!>>>>>>")
-		break
+
 	}
 	return 0
 }
@@ -95,7 +101,7 @@ func packagingMaterials() {
 
 	//
 	fmt.Println("Результати розрахунку пакувальних матеріалів:")
-	fmt.Printf("Необхідна кількість пакувального матеріалу:  %.2f\n m2", packagingMaterial)
+	fmt.Printf("Необхідна кількість пакувального матеріалу:  %.2f m2\n", packagingMaterial)
 	material := calculatePackagingCost(packagingMaterial, int(packagingTape))
 	fmt.Printf("Вартість пакувальних матеріалів: %.2f грн\n", material)
 }
@@ -113,7 +119,7 @@ func calculateBaseDeliveryTime(distance float64, deliveryType int) float64 {
 		return baseTime
 	default:
 		fmt.Println("<<<<<<Помилка ви водите невірні данні, тому спробусте ще раз!>>>>>>")
-		break
+
 	}
 	return 0
 }
@@ -125,21 +131,21 @@ func addWeatherDelay(baseTime float64, weatherCondition int) float64 {
 		weatherTime := baseTime / 2
 		return weatherTime
 	case 2:
-		weatherTime := baseTime
+		weatherTime := baseTime * 0.5
 		return weatherTime
 	case 3:
 		weatherTime := baseTime * 2
 		return weatherTime
 	default:
 		fmt.Println("<<<<<<Помилка ви водите невірні данні, тому спробусте ще раз!>>>>>>")
-		break
+
 	}
 	return 0
 }
 
 // Determines the final delivery time with all delays
 func calculateFinalDeliveryTime(baseTime, weatherDelay float64, isWeekend bool) float64 {
-	finalTime := weatherDelay
+	finalTime := weatherDelay + baseTime
 	if isWeekend {
 		finalTime += 1
 	} else {
@@ -174,8 +180,10 @@ func timeDelivery() {
 	baseDeliveryTime := calculateBaseDeliveryTime(distance, int(deliveryType))
 	weatherDelay := addWeatherDelay(baseDeliveryTime, int(weatherCondition))
 	finalDeliveryTime := calculateFinalDeliveryTime(baseDeliveryTime, weatherDelay, isWeekend)
+
 	// Delivery date calculation
 	deliveryDays := int(finalDeliveryTime)
+
 	// Adding days to a date
 	deliveryDate := currentDate.AddDate(0, 0, int(deliveryDays))
 
@@ -198,7 +206,7 @@ func timeDelivery() {
 // Calculates a base cost based on weight and distance
 func calculateBasePrice(weight, distance float64) float64 {
 
-	basePrice := weight / distance * standardRate
+	basePrice := weight / m2 * distance / standardRate
 	roundedValue := math.Round(basePrice*100) / 100
 	return roundedValue
 }
@@ -214,7 +222,7 @@ func calculateDeliveryTypePrice(basePrice float64, deliveryType int) float64 {
 		return expressPrice
 	default:
 		fmt.Println("<<<<<<Помилка ви водите невірні данні, тому спробусте ще раз!>>>>>>")
-		break
+
 	}
 	return 0
 }
@@ -230,7 +238,7 @@ func calculateDiscount(basePrice float64, clientStatus int) float64 {
 		return clientOld
 	default:
 		fmt.Println("<<<<<<Помилка ви водите невірні данні, тому спробусте ще раз!>>>>>>")
-		break
+
 	}
 
 	return basePrice
@@ -278,8 +286,7 @@ func shipping() {
 
 }
 
-// / Start programm
-func main() {
+func entry() {
 	fmt.Println("=== Калькулятор доставки посилок ===")
 	fmt.Println("1. Розрахунок вартості доставки")
 	fmt.Println("2. Оцінка часу доставки")
@@ -301,16 +308,29 @@ func main() {
 	// Case shipping cost calculation
 	case 2:
 		timeDelivery()
+
 	// Case shipping cost calculation
 	case 3:
 		packagingMaterials()
+
 	// Case shipping cost calculation
 	case 4:
 		exit()
+
 	// Case other values
 	default:
 		fmt.Println("<<<<<<Будьласка вводіть числа від 1 до 4, тому спробусте ще раз!>>>>>>")
-		fmt.Println("")
-		main()
+		if getYesNoInput("Бажаєте заново спробувати? (так/ні): ") {
+			entry()
+		} else {
+			fmt.Println("Дякуємо за використання!")
+		}
+
 	}
+}
+
+// / Start programm
+func main() {
+	entry()
+
 }
