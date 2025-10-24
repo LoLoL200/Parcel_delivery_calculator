@@ -101,7 +101,7 @@ func packagingMaterials() {
 
 	//
 	fmt.Println("Результати розрахунку пакувальних матеріалів:")
-	fmt.Printf("Необхідна кількість пакувального матеріалу:  %.2f m2\n", packagingMaterial)
+	fmt.Printf("Необхідна кількість пакувального матеріалу:  %.2f m2 \n", packagingMaterial)
 	material := calculatePackagingCost(packagingMaterial, int(packagingTape))
 	fmt.Printf("Вартість пакувальних матеріалів: %.2f грн\n", material)
 }
